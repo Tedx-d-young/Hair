@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ሳሚ ፀጉር ቤት </title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#101010;color:white;font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#181818;padding:15px;border-bottom:1px solid #333}
+.logo{font-size:22px;font-weight:bold;color:#e6b653}
+.subtitle{font-size:11px;color:#aaa;margin-top:5px}
+
+.story-section{background:#181818;padding:15px 12px;border-bottom:1px solid #333}
+.story-heading{font-size:14px;color:#ddd;margin-bottom:13px}
+.stories{display:flex;gap:17px;overflow-x:auto;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{text-align:center;min-width:68px;cursor:pointer}
+.story-ring{width:65px;height:65px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#ffb300,#ff315d,#a72cff)}
+.story-ring img{width:100%;height:100%;object-fit:cover;border:3px solid #181818;border-radius:50%}
+.story p{font-size:11px;color:#ddd;margin-top:7px}
+
+.viewer{display:none;position:fixed;inset:0;background:#000;z-index:100;justify-content:center;align-items:center}
+.viewer.show{display:flex}
+.story-content{position:relative;width:100%;max-width:480px;height:100%;max-height:850px;background:#151515}
+.story-content img{width:100%;height:100%;object-fit:contain}
+.story-top{position:absolute;top:15px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;z-index:2}
+.progress{position:absolute;top:8px;left:10px;right:10px;height:3px;background:#777;z-index:3}
+.progress span{display:block;width:0;height:100%;background:white}
+.story-name{font-weight:bold;text-shadow:0 1px 4px #000}
+.close{border:0;background:#333;color:white;border-radius:50%;padding:9px 12px;font-size:18px;cursor:pointer}
+.story-caption{position:absolute;bottom:35px;left:20px;font-size:20px;font-weight:bold;text-shadow:0 2px 5px #000}
+.story-nav{position:absolute;top:50%;left:0;right:0;display:flex;justify-content:space-between}
+.story-nav button{background:#0009;color:white;border:0;padding:15px 10px;font-size:23px;cursor:pointer}
+
+.search{padding:15px}
+.search input{width:100%;padding:13px;border-radius:8px;border:1px solid #444;background:#252525;color:white;font-size:15px}
+.categories{display:flex;gap:9px;padding:0 15px 18px;overflow-x:auto;scrollbar-width:none}
+.categories button{background:#292929;color:white;border:0;padding:10px 16px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.categories button.active{background:#e6b653;color:#111}
+
+.section-title{max-width:600px;margin:5px auto 15px;padding:0 14px}
+.section-title h2{font-size:19px;color:#e6b653}
+.section-title p{font-size:12px;color:#999;margin-top:5px}
+
+.menu{max-width:600px;margin:auto;padding:0 12px 30px}
+.item{background:#1d1d1d;border-radius:12px;overflow:hidden;margin-bottom:22px;border:1px solid #303030}
+.photo{position:relative;background:#222}
+.photo img{width:100%;height:360px;object-fit:cover;display:block}
+.number{position:absolute;top:12px;left:12px;background:#000b;padding:7px 12px;border-radius:5px;font-size:12px}
+.type{position:absolute;right:12px;top:12px;background:#e6b653;color:#111;padding:7px 10px;border-radius:5px;font-size:11px;font-weight:bold}
+.details{padding:16px}
+.details h2{font-size:21px;margin-bottom:8px}
+.description{color:#aaa;font-size:13px;margin-bottom:15px;line-height:1.5}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{color:#e6b653;font-size:22px;font-weight:bold}
+.actions{display:flex;gap:9px}
+.like,.book{border:0;padding:11px;border-radius:7px;cursor:pointer}
+.like{background:#292929;color:white;font-size:17px}
+.like.liked{color:#ff4267}
+.book{background:#e6b653;color:black;font-weight:bold}
+footer{text-align:center;color:#888;padding:25px}
+.empty{text-align:center;color:#999;padding:30px;display:none}
+
+/* PAYMENT MODAL */
+.payment-modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#000d;
+ z-index:200;
+ justify-content:center;
+ align-items:center;
+ padding:15px;
+ overflow-y:auto;
+}
+.payment-modal.show{display:flex}
+.payment-box{
+ background:#202020;
+ border:1px solid #e6b653;
+ border-radius:15px;
+ padding:22px;
+ width:100%;
+ max-width:380px;
+ text-align:center;
+ max-height:95vh;
+ overflow-y:auto;
+}
+.payment-box h2{color:#e6b653;margin-bottom:12px}
+.payment-box p{color:#ddd;margin:10px 0;font-size:14px}
+.payment-box img{
+ width:210px;
+ height:210px;
+ background:white;
+ padding:8px;
+ border-radius:10px;
+ margin:15px auto;
+ display:block;
+}
+.payment-price{
+ font-size:25px;
+ color:#e6b653;
+ font-weight:bold;
+}
+.payment-btn{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:8px;
+ margin-top:10px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.confirm-payment{background:#e6b653;color:#111}
+.cancel-payment{background:#444;color:white}
+.demo-note{font-size:11px!important;color:#ffbd59!important}
+
+@media(max-width:400px){
+ .photo img{height:310px}
+ .details h2{font-size:19px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">💈ሳሚ ፀጉር ቤት</div>
+ <div class="subtitle">Your style. Your choice.</div>
+</header>
+
+<section class="story-section">
+ <div class="story-heading">🔥 Explore Haircut Stories</div>
+ <div class="stories" id="stories"></div>
+</section>
+
+<div class="viewer" id="viewer">
+ <div class="story-content">
+  <div class="progress"><span id="progress"></span></div>
+  <div class="story-top">
+   <div class="story-name" id="storyName"></div>
+   <button class="close" onclick="closeStory()">×</button>
+  </div>
+  <img id="storyImage" src="" alt="Haircut style">
+  <div class="story-caption" id="storyCaption"></div>
+  <div class="story-nav">
+   <button onclick="previousStory()">‹</button>
+   <button onclick="nextStory()">›</button>
+  </div>
+ </div>
+</div>
+
+<div class="search">
+ <input id="search" placeholder="🔍 Search haircut styles...">
+</div>
+
+<div class="categories" id="categories">
+ <button class="active" data-filter="All">All Styles</button>
+ <button data-filter="Kids">Kids</button>
+ <button data-filter="Boys">Boys</button>
+ <button data-filter="Men">Men</button>
+ <button data-filter="Regular">Regular</button>
+ <button data-filter="Three Step">3-Step</button>
+ <button data-filter="Afro">Black / Afro</button>
+ <button data-filter="Fade">Fade</button>
+ <button data-filter="Classic">Classic</button>
+</div>
+
+<div class="section-title">
+ <h2>✂️ Choose Your Haircut</h2>
+ <p>Browse styles, check prices and book your haircut.</p>
+</div>
+
+<main class="menu" id="menu"></main>
+<div class="empty" id="empty">No haircut styles found. Try another search.</div>
+
+<!-- PAYMENT WINDOW -->
+<div class="payment-modal" id="paymentModal">
+ <div class="payment-box">
+  <h2>💳 Bank Payment</h2>
+
+  <p id="paymentHaircut"></p>
+  <div class="payment-price" id="paymentPrice"></div>
+
+  <p><b>Sample Bank:</b> Commercial Bank of Ethiopia</p>
+  <p><b>Account Holder:</b> ሳሚ </p>
+
+ <!-- <img
+   src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=DEMO_ONLY_NOT_A_REAL_BANK_PAYMENT"
+   alt="Sample demonstration QR code">
+-->
+  <p>Scan this sample QR code for demonstration.</p>
+
+  <p class="demo-note">
+   ⚠ DEMO ONLY — This QR code does not transfer money.
+  </p>
+
+  <button class="payment-btn confirm-payment"
+   onclick="confirmPayment()">
+   I Have Paid
+  </button>
+
+  <button class="payment-btn cancel-payment"
+   onclick="closePayment()">
+   Cancel
+  </button>
+ </div>
+</div>
+
+<footer>💈 PREMIUM BARBERSHOP · ETHIOPIA 🇪🇹</footer>
+
+<script>
+const styles = [
+{name:"Kids Low Fade",type:"Kids",category:["Kids","Fade"],price:100,description:"A clean and comfortable low fade for younger children.",image:"https://i.pinimg.com/originals/94/20/3a/94203a78241dba2b43be3b1a6ad6167f.jpg"},
+{name:"Kids Classic Cut",type:"Kids",category:["Kids","Classic"],price:80,description:"A simple, neat and easy-to-maintain haircut for kids.",image:"https://cdn.legit.ng/images/1120/29d912d99062fcb1.jpeg?v=1"},
+{name:"Boys Curly Fade",type:"Boys",category:["Boys","Fade","Afro"],price:120,description:"Natural curls on top with a clean fade on the sides.",image:"https://i.pinimg.com/564x/4d/0b/c2/4d0bc278a21524cd50f155699ec9c4eb.jpg"},
+{name:"Boys Design Cut",type:"Boys",category:["Boys","Modern"],price:130,description:"A stylish haircut with a creative side design.",image:"https://i.pinimg.com/736x/7c/85/39/7c8539e9a412894c80737d368768cde8.jpg"},
+{name:"Men Low Fade",type:"Men",category:["Men","Fade"],price:150,description:"A professional low fade with a smooth transition.",image:"https://i.pinimg.com/originals/d2/30/af/d230af04e2d50b6e220e74b74eb72afd.jpg"},
+{name:"Men Skin Fade",type:"Men",category:["Men","Fade"],price:200,description:"A sharp skin fade for a modern and fresh appearance.",image:"https://groomingrelentless.com/wp-content/uploads/2025/08/Our-Thoughts-on-Fade-Haircut.webp"},
+{name:"Textured Crop",type:"Men",category:["Men","Regular"],price:180,description:"A modern textured top with clean sides.",image:"https://4mama.com.ua/images/news/news/krop-strizhka-big.jpg"},
+{name:"Classic Taper",type:"Regular",category:["Regular","Classic","Men"],price:120,description:"A timeless haircut with a neat and natural finish.",image:"https://i.pinimg.com/originals/2f/c2/da/2fc2da4fd09e097e6cf602dd6e3050a2.jpg"},
+{name:"Three-Step Fade",type:"3-Step",category:["Three Step","Fade","Men"],price:180,description:"A graduated three-level fade using different clipper lengths.",image:"https://cdn.legit.ng/images/1200x675/d75f37e1a6ab8572.jpeg?v=1"},
+{name:"Afro Shape-Up",type:"Black / Afro",category:["Afro","Men"],price:150,description:"A shaped natural afro with clean edges and a fresh finish.",image:"https://i.pinimg.com/736x/a1/3f/d2/a13fd2bd5905edc08c4dffc37bf82e1b.jpg"},
+{name:"Afro Taper Fade",type:"Black / Afro",category:["Afro","Fade","Boys"],price:160,description:"A natural afro top with tapered sides and a sharp outline.",image:"https://i.pinimg.com/736x/7c/85/39/7c8539e9a412894c80737d368768cde8.jpg"},
+{name:"Beard & Hair Combo",type:"Men",category:["Men","Regular"],price:250,description:"A fresh haircut combined with professional beard shaping.",image:"https://images.unsplash.com/photo-1621607512214-68297480165e?w=900"}
+];
+
+/* STORIES */
+const storiesBox=document.getElementById("stories");
+
+styles.forEach((s,i)=>{
+ storiesBox.innerHTML+=`
+ <div class="story" onclick="openStory(${i})">
+  <div class="story-ring"><img src="${s.image}" alt="${s.name}"></div>
+  <p>${s.name}</p>
+ </div>`;
+});
+
+/* HAIRCUT CARDS */
+const menu=document.getElementById("menu");
+
+function displayStyles(list){
+ menu.innerHTML="";
+ document.getElementById("empty").style.display=list.length?"none":"block";
+
+ list.forEach(s=>{
+  const index=styles.indexOf(s);
+  menu.innerHTML+=`
+   <article class="item">
+    <div class="photo">
+     <img src="${s.image}" alt="${s.name}" loading="lazy">
+     <span class="number">STYLE ${String(index+1).padStart(2,"0")}</span>
+     <span class="type">${s.type}</span>
+    </div>
+    <div class="details">
+     <h2>${s.name}</h2>
+     <p class="description">${s.description}</p>
+     <div class="bottom">
+      <span class="price">${s.price} ETB</span>
+      <div class="actions">
+       <button class="like" onclick="like(this)">♡ 0</button>
+       <button class="book" onclick="book(${index})">Book & Pay</button>
+      </div>
+     </div>
+    </div>
+   </article>`;
+ });
+}
+displayStyles(styles);
+
+/* FILTERS */
+document.querySelectorAll("#categories button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("#categories button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  const category=button.dataset.filter;
+  const filtered=category==="All"?styles:styles.filter(s=>s.category.includes(category));
+  document.getElementById("search").value="";
+  displayStyles(filtered);
+ });
+});
+
+/* SEARCH */
+document.getElementById("search").addEventListener("input",function(){
+ const q=this.value.toLowerCase();
+ const filtered=styles.filter(s=>
+  s.name.toLowerCase().includes(q)||
+  s.type.toLowerCase().includes(q)||
+  s.description.toLowerCase().includes(q)||
+  s.category.join(" ").toLowerCase().includes(q)
+ );
+ document.querySelectorAll("#categories button").forEach(b=>b.classList.remove("active"));
+ displayStyles(filtered);
+});
+
+/* STORIES VIEWER */
+let current=0;
+let storyTimer;
+
+function openStory(index){
+ current=index;
+ document.getElementById("viewer").classList.add("show");
+ showStory();
+}
+function showStory(){
+ clearTimeout(storyTimer);
+ const s=styles[current];
+ document.getElementById("storyName").textContent="💈 "+s.name;
+ document.getElementById("storyImage").src=s.image;
+ document.getElementById("storyCaption").textContent=s.name+" · "+s.price+" ETB";
+ const progress=document.getElementById("progress");
+ progress.style.transition="none";
+ progress.style.width="0%";
+ setTimeout(()=>{
+  progress.style.transition="width 5s linear";
+  progress.style.width="100%";
+ },30);
+ storyTimer=setTimeout(nextStory,5000);
+}
+function nextStory(){current=(current+1)%styles.length;showStory()}
+function previousStory(){current=(current-1+styles.length)%styles.length;showStory()}
+function closeStory(){
+ clearTimeout(storyTimer);
+ document.getElementById("viewer").classList.remove("show");
+}
+
+/* LIKE */
+function like(button){
+ const liked=button.classList.toggle("liked");
+ let count=Number(button.dataset.count||0);
+ count=liked?count+1:Math.max(0,count-1);
+ button.dataset.count=count;
+ button.textContent=(liked?"♥ ":"♡ ")+count;
+}
+
+/* BOOKING AND DEMO PAYMENT */
+let selectedHaircut="";
+let selectedPrice=0;
+
+function book(index){
+ const s=styles[index];
+ selectedHaircut=s.name;
+ selectedPrice=s.price;
+
+ document.getElementById("paymentHaircut").textContent=
+  "Selected haircut: "+selectedHaircut;
+ document.getElementById("paymentPrice").textContent=
+  selectedPrice+" ETB";
+
+ document.getElementById("paymentModal").classList.add("show");
+}
+
+function closePayment(){
+ document.getElementById("paymentModal").classList.remove("show");
+}
+
+function confirmPayment(){
+ alert(
+  "Demo confirmation submitted!\n\n"+
+  "Haircut: "+selectedHaircut+
+  "\nAmount: "+selectedPrice+" ETB"+
+  "\n\nThis is a demonstration only. No real payment was made."
+ );
+ closePayment();
+}
+</script>
+</body>
+</html>
